@@ -1,0 +1,22 @@
+name: disk-test
+on: push
+
+jobs:
+  writer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write a file to the runner disk
+        run: |
+          echo "written by the writer job" > /tmp/probe.txt
+          ls -l /tmp/probe.txt
+  reader:
+    needs: writer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check whether the next job sees that file
+        run: |
+          if [ -f /tmp/probe.txt ]; then
+            echo "::error::DISK PERSISTED between jobs"
+          else
+            echo "::error::DISK NOT PERSISTED - the reader job has a fresh disk and cannot see the writer job file"
+          fi
